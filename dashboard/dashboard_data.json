@@ -11,8 +11,8 @@
   "oos_months_complete": 45,
   "oos_months_partial": 1,
   "recent_available": true,
-  "oos_last_recent": "2026-11-27",
-  "recent_months_complete": 1
+  "oos_last_recent": "2026-12-01",
+  "recent_months_complete": 2
  },
  "heat": {
   "is_": [
@@ -1636,15 +1636,17 @@
       "mdd": -0.030549
      },
      {
-      "state": "partial",
-      "through": "2026-11-27"
+      "state": "recent",
+      "ret": -0.031047,
+      "mdd": -0.101218
      },
      {
-      "state": "future"
+      "state": "partial",
+      "through": "2026-12-01"
      }
     ],
-    "year_ret": 0.1073069586391473,
-    "months_in_year": 10,
+    "year_ret": 0.07292819261760464,
+    "months_in_year": 11,
     "full_year": false
    }
   ],
