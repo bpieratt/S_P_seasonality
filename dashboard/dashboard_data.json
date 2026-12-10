@@ -11,7 +11,7 @@
   "oos_months_complete": 45,
   "oos_months_partial": 1,
   "recent_available": true,
-  "oos_last_recent": "2026-12-04",
+  "oos_last_recent": "2026-12-10",
   "recent_months_complete": 2
  },
  "heat": {
@@ -1642,7 +1642,7 @@
      },
      {
       "state": "partial",
-      "through": "2026-12-04"
+      "through": "2026-12-10"
      }
     ],
     "year_ret": 0.07292819261760464,
