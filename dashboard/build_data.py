@@ -58,6 +58,16 @@ def load_recent_months(hard_stop):
     return after.reset_index(drop=True)
 
 
+def load_recent_prices():
+    """Raw daily rows from the unlocked recent-extension file (if present) — the same file
+    load_recent_months() reads, just not aggregated to monthly. Used only to extend the *display*
+    "2026 so far" line on the seasonal-path chart past the locked hard_stop, the same way
+    load_recent_months() extends the heat map; never used for any statistic."""
+    if not os.path.exists(RECENT_PATH):
+        return None
+    return _load(RECENT_PATH, "2023-01-01", "2100-01-01")
+
+
 def _load(path, lo, hi):
     df = pd.read_csv(path, parse_dates=["Date"])
     assert df.Date.min() >= pd.Timestamp(lo) and df.Date.max() <= pd.Timestamp(hi), f"{path} outside {lo}..{hi}"
@@ -237,11 +247,21 @@ def build():
 
     # ---- seasonal paths (prior year-end = 100)
     rd = json.load(open(P("outputs", "report_data.json")))
+    ext_full = load_recent_prices()
     oos_paths = {}
     for y in (2023, 2024, 2025, 2026):
         g = oos_px[oos_px.Date.dt.year == y]
         base = float(oos_px.Open.iloc[0]) if g.index[0] == 0 else float(oos_px.Close.iloc[g.index[0] - 1])
-        oos_paths[y] = (g.Close.values / base * 100).round(3).tolist()
+        path = (g.Close.values / base * 100).round(3).tolist()
+        if y == 2026 and ext_full is not None:
+            # Display only: continue the "2026 so far" line past the locked hard_stop with the
+            # unlocked recent-extension file's later trading days, normalized against the SAME
+            # base (2025 year-end close) so the line doesn't jump at the handoff point. This never
+            # touches oos_px / oos_m / oos_c, which still feed every locked statistic unchanged.
+            extra = ext_full[(ext_full.Date.dt.year == 2026) & (ext_full.Date > pd.Timestamp(OOS_LAST))]
+            if len(extra):
+                path = path + (extra.Close.values / base * 100).round(3).tolist()
+        oos_paths[y] = path
     L = 252
     oos_avg = np.mean([np.pad(np.array(oos_paths[y][:L]), (0, max(0, L - len(oos_paths[y]))), mode="edge")
                        for y in (2023, 2024, 2025)], axis=0).round(3).tolist()
