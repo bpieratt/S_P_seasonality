@@ -288,7 +288,7 @@ function pathChart(view) {
   if (view !== "recent") lines.push({ ys: P.is_avg, c: "var(--series-hist)", w: 2.5, lab: "2003–22 avg", name: "2003–2022 average (20 years)" });
   if (view === "recent") ["2023", "2024", "2025"].forEach(y => lines.push({ ys: P.oos_years[y], c: "var(--series-recent)", w: 1.2, op: .45, lab: y, name: y }));
   if (view !== "hist") { lines.push({ ys: P.oos_avg, c: "var(--series-recent)", w: 2.5, lab: "2023–25 avg", name: "2023–2025 average (3 years)" });
-    lines.push({ ys: P.oos_years["2026"], c: "var(--highlight)", w: 2, dash: "5 4", lab: "2026 YTD", name: `2026 so far (to ${DATA.meta.oos_last})` }); }
+    lines.push({ ys: P.oos_years["2026"], c: "var(--highlight)", w: 2, dash: "5 4", lab: "2026 YTD", name: `2026 so far (to ${DATA.meta.oos_last_recent || DATA.meta.oos_last})` }); }
   const all = lines.flatMap(l => l.ys); const lo = Math.min(...all, 100) - 1, hi = Math.max(...all) + 1;
   const X = i => m.l + i * (W - m.l - m.r) / (n - 1), Y = v => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Typical-year path of the S&P 500">`;
@@ -308,7 +308,7 @@ function pathChart(view) {
   const isEnd = P.is_avg[n - 1] - 100, ooEnd = P.oos_avg[n - 1] - 100, y26 = P.oos_years["2026"], ytd = y26[y26.length - 1] - 100;
   const tell = {
     hist: `Over 2003–2022 the average year finished about +${isEnd.toFixed(0)}%. It drifted sideways through the first quarter, rose through spring and summer, paused around September, then rose again into year-end. That shape is an average of very different years; few individual years looked like it.`,
-    recent: `2023–2025 averaged about +${ooEnd.toFixed(0)}% a year, and 2026 was ${ytd >= 0 ? "+" : ""}${ytd.toFixed(0)}% through ${DATA.meta.oos_last}. The thin lines show how different the individual years were. 2025's spring plunge and recovery stands out.`,
+    recent: `2023–2025 averaged about +${ooEnd.toFixed(0)}% a year, and 2026 was ${ytd >= 0 ? "+" : ""}${ytd.toFixed(0)}% through ${DATA.meta.oos_last_recent || DATA.meta.oos_last}. The thin lines show how different the individual years were. 2025's spring plunge and recovery stands out.`,
     both: `The newer years rose faster almost all year long, which points to a stronger market rather than different seasonal timing. If seasonality were driving returns, the bumps and dips would line up between the two lines. Here they mostly don't.`
   }[view];
   $("#tell-path").innerHTML = `<div class="t">What does this chart tell me?</div>${tell}<div class="caution">Caution: the newer line is the average of 3 complete years and changes a lot with each year added.</div>`;
